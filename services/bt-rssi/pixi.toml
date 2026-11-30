@@ -28,12 +28,12 @@ cmd = "sudo install -Dm755 target/release/bt-rssi /usr/local/bin/bt-rssi"
 description = "Install systemd unit, D-Bus policy and activation files"
 cmd = """
 sudo useradd --system --shell /usr/sbin/nologin bt-rssi 2>/dev/null || true &&
-sudo install -Dm644 ../bt-rssi.service \
-    /etc/systemd/system/bt-rssi.service &&
+sed 's|/usr/bin/bt-rssi|/usr/local/bin/bt-rssi|' ../bt-rssi.service |
+    sudo install -Dm644 /dev/stdin /etc/systemd/system/bt-rssi.service &&
 sudo install -Dm644 ../org.gnome.BluetoothRSSI.conf \
     /etc/dbus-1/system.d/org.gnome.BluetoothRSSI.conf &&
-sudo install -Dm644 ../org.gnome.BluetoothRSSI.dbus-service \
-    /usr/share/dbus-1/system-services/org.gnome.BluetoothRSSI.service &&
+sed 's|/usr/bin/bt-rssi|/usr/local/bin/bt-rssi|' ../org.gnome.BluetoothRSSI.dbus-service |
+    sudo install -Dm644 /dev/stdin /usr/share/dbus-1/system-services/org.gnome.BluetoothRSSI.service &&
 sudo systemctl daemon-reload &&
 sudo systemctl reload dbus.service
 """

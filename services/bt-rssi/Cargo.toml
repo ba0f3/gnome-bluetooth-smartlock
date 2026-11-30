@@ -27,11 +27,13 @@ org.gnome.BluetoothRSSI on the system bus so the GNOME Shell extension
 can read RSSI values for already-paired Bluetooth devices. Requires
 CAP_NET_ADMIN (granted by the bundled systemd unit).\
 """
+maintainer-scripts    = "debian/"
 assets = [
-    ["target/release/bt-rssi",                                  "usr/bin/bt-rssi",                                              "755"],
-    ["../../services/bt-rssi.service",                           "lib/systemd/system/bt-rssi.service",                           "644"],
-    ["../../services/org.gnome.BluetoothRSSI.conf",              "etc/dbus-1/system.d/org.gnome.BluetoothRSSI.conf",             "644"],
-    ["../../services/org.gnome.BluetoothRSSI.dbus-service",      "share/dbus-1/system-services/org.gnome.BluetoothRSSI.service", "644"],
+    ["target/release/bt-rssi",                                  "usr/bin/bt-rssi",                                                  "755"],
+    ["../../services/bt-rssi.service",                           "usr/lib/systemd/system/bt-rssi.service",                           "644"],
+    ["../../services/bt-rssi.sysusers",                          "usr/lib/sysusers.d/bt-rssi.conf",                                  "644"],
+    ["../../services/org.gnome.BluetoothRSSI.conf",              "etc/dbus-1/system.d/org.gnome.BluetoothRSSI.conf",                 "644"],
+    ["../../services/org.gnome.BluetoothRSSI.dbus-service",      "usr/share/dbus-1/system-services/org.gnome.BluetoothRSSI.service", "644"],
 ]
 
 [package.metadata.generate-rpm]

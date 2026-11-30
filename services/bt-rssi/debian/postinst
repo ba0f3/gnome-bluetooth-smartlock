@@ -1,10 +1,14 @@
 #!/bin/sh
 set -e
 
-systemctl daemon-reload
-systemctl reload dbus.service 2>/dev/null || true
+if [ "$1" = "configure" ]; then
+    # Create the service user before dbus-daemon loads the policy that names it.
+    systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} bt-rssi.conf
+fi
 
 if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    systemctl reload dbus.service 2>/dev/null || true
     systemctl enable bt-rssi.service  >/dev/null 2>&1 || true
     systemctl restart bt-rssi.service >/dev/null 2>&1 || true
 fi
