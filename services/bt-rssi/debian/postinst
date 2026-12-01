@@ -1,16 +1,41 @@
 #!/bin/sh
 set -e
 
-if [ "$1" = "configure" ]; then
+# The systemd parts follow the snippets that dh_installsystemd generates
+# (postinst-systemd-enable, postinst-systemd-restart).
+#
+# Operations on the running system (systemctl, deb-systemd-invoke) do not run
+# when DPKG_ROOT is set: the package then goes into an offline image, and the
+# services of the host must not change.
+
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ]; then
     # Create the service user before dbus-daemon loads the policy that names it.
     systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} bt-rssi.conf
-fi
 
-if [ -d /run/systemd/system ]; then
-    systemctl daemon-reload
-    systemctl reload dbus.service 2>/dev/null || true
-    systemctl enable bt-rssi.service  >/dev/null 2>&1 || true
-    systemctl restart bt-rssi.service >/dev/null 2>&1 || true
+    deb-systemd-helper unmask bt-rssi.service >/dev/null || true
+
+    # was-enabled is true for a new installation, so a new installation
+    # enables the unit. On an upgrade, keep the choice of the administrator.
+    if deb-systemd-helper --quiet was-enabled bt-rssi.service; then
+        deb-systemd-helper enable bt-rssi.service >/dev/null || true
+    else
+        deb-systemd-helper update-state bt-rssi.service >/dev/null || true
+    fi
+
+    if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload >/dev/null || true
+
+        # dbus-daemon must read the policy again, because the user now exists.
+        deb-systemd-invoke reload dbus.service >/dev/null || true
+
+        # deb-systemd-invoke obeys policy-rc.d and does not start a disabled unit.
+        if [ -n "$2" ]; then
+            action=restart
+        else
+            action=start
+        fi
+        deb-systemd-invoke "$action" bt-rssi.service >/dev/null || true
+    fi
 fi
 
 exit 0

@@ -18,7 +18,7 @@ libc     = "0.2"
 maintainer            = "ba0f3 <noreply@github.com>"
 copyright             = "2026, ba0f3"
 license-file          = ["../../LICENSE", "0"]
-depends               = ["$auto", "systemd", "dbus"]
+depends               = ["$auto", "systemd", "dbus", "init-system-helpers (>= 1.63)"]
 section               = "net"
 priority              = "optional"
 extended-description  = """\
