@@ -57,11 +57,22 @@ getent group bt-rssi >/dev/null || groupadd -r bt-rssi
 getent passwd bt-rssi >/dev/null || useradd -r -g bt-rssi -s /usr/sbin/nologin -d / -M bt-rssi
 """
 
+# $1 is 1 on a new installation and 2 or more on an upgrade. A new installation
+# enables and starts the service. An upgrade keeps the choice of the
+# administrator: it does not enable the unit, and it restarts the service only
+# if it runs. The %postun of the new package does not run on an upgrade, so the
+# restart is here.
 post_install_script = """
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload >/dev/null 2>&1 || :
+fi
+if [ "$1" -eq 1 ]; then
     systemctl enable bt-rssi.service >/dev/null 2>&1 || :
-    systemctl restart bt-rssi.service >/dev/null 2>&1 || :
+    if [ -d /run/systemd/system ]; then
+        systemctl start bt-rssi.service >/dev/null 2>&1 || :
+    fi
+elif [ -d /run/systemd/system ]; then
+    systemctl try-restart bt-rssi.service >/dev/null 2>&1 || :
 fi
 systemctl reload dbus.service >/dev/null 2>&1 || :
 """

@@ -89,7 +89,8 @@ sudo dnf install ./bt-rssi-<version>-<release>.<arch>.rpm
 
 The package installs the binary to `/usr/bin/`, the systemd unit to
 `/usr/lib/systemd/system/`, and the D-Bus files to their canonical
-paths. Post-install hooks enable and start `bt-rssi.service`.
+paths. A new installation enables and starts `bt-rssi.service`. An upgrade
+keeps the enablement state and restarts the service only if it runs.
 
 For non-Debian / non-RHEL distros, or when you want the install
 location to be `/usr/local/` and `/etc/systemd/system/`, use the
