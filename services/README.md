@@ -84,7 +84,7 @@ pixi run build
 sudo apt install ./bt-rssi_<version>_amd64.deb
 
 # Fedora / RHEL
-sudo dnf install ./bt-rssi-<version>-1.<arch>.rpm
+sudo dnf install ./bt-rssi-<version>-<release>.<arch>.rpm
 ```
 
 The package installs the binary to `/usr/bin/`, the systemd unit to

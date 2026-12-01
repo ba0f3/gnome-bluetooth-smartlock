@@ -57,6 +57,18 @@ jobs:
           echo "rpm=$(find services/bt-rssi/target/generate-rpm -name '*.rpm' | head -n1)" \
                >> "$GITHUB_OUTPUT"
 
+      # Users who installed the .deb from v17 must get the new package.
+      # apt skips a package with the same version.
+      - name: Test the upgrade of the .deb from v17
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/v17"
+          gh release download v17 --repo ba0f3/gnome-bluetooth-smartlock \
+            --pattern 'bt-rssi_*_amd64.deb' --dir "$RUNNER_TEMP/v17"
+          tools/test-deb-upgrade.sh "$RUNNER_TEMP"/v17/bt-rssi_*_amd64.deb \
+            ${{ steps.pkg.outputs.deb }}
+
       # Branch pushes build and test but must not publish; only tags create releases.
       # Use gh instead of a third-party action so local `act` does not need to
       # git-clone actions (avoids host GitHub auth issues).
