@@ -18,7 +18,7 @@ libc     = "0.2"
 maintainer            = "ba0f3 <noreply@github.com>"
 copyright             = "2026, ba0f3"
 license-file          = ["../../LICENSE", "0"]
-depends               = ["$auto", "systemd", "dbus"]
+depends               = ["$auto", "systemd", "dbus", "init-system-helpers (>= 1.63)"]
 section               = "net"
 priority              = "optional"
 extended-description  = """\
@@ -27,15 +27,21 @@ org.gnome.BluetoothRSSI on the system bus so the GNOME Shell extension
 can read RSSI values for already-paired Bluetooth devices. Requires
 CAP_NET_ADMIN (granted by the bundled systemd unit).\
 """
+# v17 shipped revision 1. Increase it for each packaging change, or apt
+# does not upgrade installed systems.
+revision              = "2"
+maintainer-scripts    = "debian/"
 assets = [
-    ["target/release/bt-rssi",                                  "usr/bin/bt-rssi",                                              "755"],
-    ["../../services/bt-rssi.service",                           "lib/systemd/system/bt-rssi.service",                           "644"],
-    ["../../services/org.gnome.BluetoothRSSI.conf",              "etc/dbus-1/system.d/org.gnome.BluetoothRSSI.conf",             "644"],
-    ["../../services/org.gnome.BluetoothRSSI.dbus-service",      "share/dbus-1/system-services/org.gnome.BluetoothRSSI.service", "644"],
+    ["target/release/bt-rssi",                                  "usr/bin/bt-rssi",                                                  "755"],
+    ["../../services/bt-rssi.service",                           "usr/lib/systemd/system/bt-rssi.service",                           "644"],
+    ["../../services/bt-rssi.sysusers",                          "usr/lib/sysusers.d/bt-rssi.conf",                                  "644"],
+    ["../../services/org.gnome.BluetoothRSSI.conf",              "etc/dbus-1/system.d/org.gnome.BluetoothRSSI.conf",                 "644"],
+    ["../../services/org.gnome.BluetoothRSSI.dbus-service",      "usr/share/dbus-1/system-services/org.gnome.BluetoothRSSI.service", "644"],
 ]
 
 [package.metadata.generate-rpm]
-release = "1"
+# v17 shipped release 1. Increase it for each packaging change.
+release = "2"
 auto-req = "disabled"
 require-sh = false
 
@@ -51,11 +57,22 @@ getent group bt-rssi >/dev/null || groupadd -r bt-rssi
 getent passwd bt-rssi >/dev/null || useradd -r -g bt-rssi -s /usr/sbin/nologin -d / -M bt-rssi
 """
 
+# $1 is 1 on a new installation and 2 or more on an upgrade. A new installation
+# enables and starts the service. An upgrade keeps the choice of the
+# administrator: it does not enable the unit, and it restarts the service only
+# if it runs. The %postun of the new package does not run on an upgrade, so the
+# restart is here.
 post_install_script = """
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload >/dev/null 2>&1 || :
+fi
+if [ "$1" -eq 1 ]; then
     systemctl enable bt-rssi.service >/dev/null 2>&1 || :
-    systemctl restart bt-rssi.service >/dev/null 2>&1 || :
+    if [ -d /run/systemd/system ]; then
+        systemctl start bt-rssi.service >/dev/null 2>&1 || :
+    fi
+elif [ -d /run/systemd/system ]; then
+    systemctl try-restart bt-rssi.service >/dev/null 2>&1 || :
 fi
 systemctl reload dbus.service >/dev/null 2>&1 || :
 """

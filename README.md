@@ -77,7 +77,7 @@ Each GitHub release publishes four artifacts:
   with `sudo ./install.sh` (see [`services/README.md`](services/README.md)).
 - `bt-rssi-<version>_amd64.deb` — Debian / Ubuntu package, installable
   with `sudo apt install ./<file>.deb`.
-- `bt-rssi-<version>-1.<arch>.rpm` — Fedora / RHEL package,
+- `bt-rssi-<version>-<release>.<arch>.rpm` — Fedora / RHEL package,
   installable with `sudo dnf install ./<file>.rpm`.
 
 Find both at <https://github.com/ba0f3/gnome-bluetooth-smartlock/releases>.

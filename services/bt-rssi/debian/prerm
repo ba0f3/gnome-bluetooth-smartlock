@@ -1,8 +1,12 @@
 #!/bin/sh
 set -e
 
-if [ -d /run/systemd/system ]; then
-    systemctl disable --now bt-rssi.service 2>/dev/null || true
+# Follows the prerm-systemd-restart snippet of dh_installsystemd. Stop the
+# service only on removal. On an upgrade, postinst restarts it, and the
+# enablement of the unit does not change.
+
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop bt-rssi.service >/dev/null || true
 fi
 
 exit 0

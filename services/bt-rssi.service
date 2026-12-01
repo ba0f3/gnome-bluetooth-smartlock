@@ -7,7 +7,7 @@ Wants=bluetooth.service
 [Service]
 Type=dbus
 BusName=org.gnome.BluetoothRSSI
-ExecStart=/usr/local/bin/bt-rssi
+ExecStart=/usr/bin/bt-rssi
 Restart=on-failure
 
 # Runs as a dedicated unprivileged system user.
